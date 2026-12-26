@@ -45,11 +45,12 @@ Jeder Pull Request baut ebenfalls eine Test-APK. Sie liegt als Artefakt `Zugfueh
 
 ## Veröffentlichen
 
-[release-please](https://github.com/googleapis/release-please) leitet Version und Changelog aus den Commits auf `main` ab: `fix:` erhöht die Patch-, `feat:` die Minor-Version. Es pflegt daraus einen Release-PR. Wird dieser gemergt, baut und signiert die Pipeline die APK und hängt sie an das Release.
+Jede Änderung an der App auf `main` erzeugt automatisch ein Release: Die Pipeline erhöht die Patch-Version des letzten Tags, baut und signiert die APK und hängt sie an. Reine Doku-Änderungen lösen nichts aus.
+
+Für eine neue Minor- oder Major-Version unter *Actions → release → Run workflow* die Stufe auswählen.
 
 Einmalig einzurichten:
 
-- *Settings → Actions → General*: „Allow GitHub Actions to create and approve pull requests“ aktivieren
 - *Settings → Secrets and variables → Actions*: zwei Secrets anlegen
   - `KEYSTORE_BASE64`: Signaturschlüssel, kodiert mit `base64 -w0 zug.keystore`
   - `KEYSTORE_PASSWORD`: Passwort des Schlüssels

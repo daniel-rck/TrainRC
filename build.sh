@@ -6,8 +6,8 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 VERSION=${VERSION:-0.0.0}
-[[ $VERSION =~ ^([0-9]+)\.([0-9]{1,2})\.([0-9]{1,2})$ ]] || { echo "Ungültige VERSION: $VERSION" >&2; exit 1; }
-CODE=$((10#${BASH_REMATCH[1]} * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}))
+[[ $VERSION =~ ^([0-9]+)\.([0-9]{1,3})\.([0-9]{1,3})$ ]] || { echo "Ungültige VERSION: $VERSION" >&2; exit 1; }
+CODE=$((10#${BASH_REMATCH[1]} * 1000000 + 10#${BASH_REMATCH[2]} * 1000 + 10#${BASH_REMATCH[3]}))
 JAR=$ANDROID_HOME/platforms/android-34/android.jar
 TOOLS=$ANDROID_HOME/build-tools/35.0.0
 
