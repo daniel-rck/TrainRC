@@ -20,5 +20,5 @@ jobs:
         run: ./build.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: Zugfuehrer-Test
-          path: build/Zugfuehrer.apk
+          name: TrainRC-Test
+          path: build/TrainRC.apk
