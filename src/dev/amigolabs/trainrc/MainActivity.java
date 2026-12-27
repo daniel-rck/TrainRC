@@ -1,4 +1,4 @@
-package dev.amigolabs.zugfuehrer;
+package dev.amigolabs.trainrc;
 
 import android.app.Activity;
 import android.bluetooth.BluetoothAdapter;

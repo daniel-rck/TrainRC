@@ -1,4 +1,4 @@
-# Zugführer
+# TrainRC
 
 Android-App, die den LEGO DUPLO Zug 10427/10428 per Bluetooth steuert.
 
@@ -12,8 +12,9 @@ Android-App, die den LEGO DUPLO Zug 10427/10428 per Bluetooth steuert.
 
 Voraussetzung ist ein Handy mit Android 6 oder neuer und Bluetooth LE.
 
-1. `Zugfuehrer.apk` aus dem [neuesten Release](https://github.com/daniel-rck/TrainRC/releases/latest) auf dem Handy herunterladen.
-2. Die Datei öffnen und die Installation aus dieser Quelle erlauben, wenn Android danach fragt.
+1. `TrainRC.apk` aus dem [neuesten Release](https://github.com/daniel-rck/TrainRC/releases/latest) auf dem Handy herunterladen.
+2. Eine ältere Version der App vorher deinstallieren, falls Android die Installation sonst ablehnt.
+3. Die Datei öffnen und die Installation aus dieser Quelle erlauben, wenn Android danach fragt.
 
 ## Verbinden
 
@@ -39,9 +40,9 @@ export ANDROID_HOME=/pfad/zum/sdk
 VERSION=1.2.3 ./build.sh
 ```
 
-Das Ergebnis liegt in `build/Zugfuehrer.apk`. Ohne `KEYSTORE_FILE` und `KEYSTORE_PASSWORD` signiert das Skript mit einem Wegwerfschlüssel. Eine solche APK lässt sich nicht über eine installierte Release-Version installieren.
+Das Ergebnis liegt in `build/TrainRC.apk`. Ohne `KEYSTORE_FILE` und `KEYSTORE_PASSWORD` signiert das Skript mit einem Wegwerfschlüssel. Eine solche APK lässt sich nicht über eine bereits installierte Version installieren.
 
-Jeder Pull Request baut ebenfalls eine Test-APK. Sie liegt als Artefakt `Zugfuehrer-Test` am Actions-Lauf.
+Jeder Pull Request baut ebenfalls eine Test-APK. Sie liegt als Artefakt `TrainRC-Test` am Actions-Lauf.
 
 ## Veröffentlichen
 
@@ -49,13 +50,16 @@ Jede Änderung an der App auf `main` erzeugt automatisch ein Release: Die Pipeli
 
 Für eine neue Minor- oder Major-Version unter *Actions → release → Run workflow* die Stufe auswählen.
 
-Einmalig einzurichten:
+### Eigener Signaturschlüssel (optional)
 
-- *Settings → Secrets and variables → Actions*: zwei Secrets anlegen
-  - `KEYSTORE_BASE64`: Signaturschlüssel, kodiert mit `base64 -w0 zug.keystore`
-  - `KEYSTORE_PASSWORD`: Passwort des Schlüssels
+Ohne weitere Einrichtung signiert die Pipeline jedes Release mit einem neuen Wegwerfschlüssel. Vor der Installation einer neuen Version muss die alte dann deinstalliert werden.
 
-Der Schlüssel gehört nicht ins Repository. Geht er verloren, sind keine Updates für bereits installierte Apps mehr möglich.
+Damit sich neue Versionen direkt über die alte installieren lassen, unter *Settings → Secrets and variables → Actions* zwei Secrets anlegen:
+
+- `KEYSTORE_BASE64`: Signaturschlüssel, kodiert mit `base64 -w0 zug.keystore`
+- `KEYSTORE_PASSWORD`: Passwort des Schlüssels
+
+Der Schlüssel gehört nicht ins Repository und sollte zusätzlich gesichert werden.
 
 ## Dank
 
