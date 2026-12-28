@@ -1,4 +1,4 @@
-# TrainRC
+# ZugFunk
 
 Android-App, die den LEGO DUPLO Zug 10427/10428 per Bluetooth steuert.
 
@@ -12,7 +12,7 @@ Android-App, die den LEGO DUPLO Zug 10427/10428 per Bluetooth steuert.
 
 Voraussetzung ist ein Handy mit Android 6 oder neuer und Bluetooth LE.
 
-1. `TrainRC.apk` aus dem [neuesten Release](https://github.com/daniel-rck/TrainRC/releases/latest) auf dem Handy herunterladen.
+1. `ZugFunk.apk` aus dem [neuesten Release](https://github.com/daniel-rck/ZugFunk/releases/latest) auf dem Handy herunterladen.
 2. Eine ältere Version der App vorher deinstallieren, falls Android die Installation sonst ablehnt.
 3. Die Datei öffnen und die Installation aus dieser Quelle erlauben, wenn Android danach fragt.
 
@@ -40,9 +40,9 @@ export ANDROID_HOME=/pfad/zum/sdk
 VERSION=1.2.3 ./build.sh
 ```
 
-Das Ergebnis liegt in `build/TrainRC.apk`. Ohne `KEYSTORE_FILE` und `KEYSTORE_PASSWORD` signiert das Skript mit einem Wegwerfschlüssel. Eine solche APK lässt sich nicht über eine bereits installierte Version installieren.
+Das Ergebnis liegt in `build/ZugFunk.apk`. Ohne `KEYSTORE_FILE` und `KEYSTORE_PASSWORD` signiert das Skript mit einem Wegwerfschlüssel. Eine solche APK lässt sich nicht über eine bereits installierte Version installieren.
 
-Jeder Pull Request baut ebenfalls eine Test-APK. Sie liegt als Artefakt `TrainRC-Test` am Actions-Lauf.
+Jeder Pull Request baut ebenfalls eine Test-APK. Sie liegt als Artefakt `ZugFunk-Test` am Actions-Lauf.
 
 ## Veröffentlichen
 
