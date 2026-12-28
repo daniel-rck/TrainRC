@@ -3,53 +3,123 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#17352b">
+<meta name="theme-color" content="#7fd0f5">
 <title>ZugFunk</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚂%3C/text%3E%3C/svg%3E">
 <style>
-:root{--bg:#17352b;--panel:#214639;--ink:#f6f5e9;--soft:#b9cdbf;--go:#c3dc3c;--stop:#d8352a;--sun:#ffd15c;--star:#8a42ad;--sky:#4aa3e0}
+:root{--ink:#23324a;--soil:#8a5a3a;--go:#58c13b;--go2:#3b9223;--stop:#ee4035;--stop2:#b3231a;--back:#2f9be8;--back2:#1c6fae;--sun:#ffc62e;--sun2:#d39407;--star:#a257d6;--star2:#7533a6;--lamp:#fff6c9}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--bg);color:var(--ink);font:500 16px/1.4 Nunito,Roboto,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
-header{display:flex;align-items:center;gap:10px;min-height:44px}
-#status{flex:1;min-width:0;font-size:14px;color:var(--soft)}
-button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+body{background:var(--soil);color:var(--ink);font:600 16px/1.35 ui-rounded,Nunito,Roboto,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:4px solid #fff;outline-offset:3px}
-#parents{width:44px;height:44px;border-radius:50%;background:none;color:var(--soft);font-size:22px;opacity:.7}
-#parents.hold{background:var(--panel);opacity:1}
-.big{border-radius:32px;display:grid;place-items:center;min-width:0;min-height:0;background:var(--c);color:var(--i,#fff);box-shadow:0 8px 0 #0c211a;transition:transform .08s}
-.big.down{transform:translateY(6px);box-shadow:0 2px 0 #0c211a}
-.big svg{width:min(60%,110px);height:min(70%,110px);fill:currentColor}
-.big span{font-size:clamp(44px,11vmin,84px);line-height:1}
-#start{--c:var(--sun);width:100%;height:100%}
-#start span{font-size:min(45vmin,240px)}
-#start.busy span{animation:wiggle .7s infinite alternate ease-in-out}
-@keyframes wiggle{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
-#play{height:100%;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.4fr 1.4fr 1fr 1fr;grid-template-areas:"fwd fwd" "stop stop" "back horn" "light music"}
-#fwd{grid-area:fwd;--c:var(--go);--i:#1c2b0a}#stop{grid-area:stop;--c:var(--stop)}#back{grid-area:back;--c:var(--sky)}
-#horn{grid-area:horn;--c:var(--sun)}#light{grid-area:light;--c:#fff}#music{grid-area:music;--c:var(--star)}
-#fwd.active,#back.active{outline:8px solid #fff;outline-offset:-8px}
-@media(orientation:landscape){#play{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.3fr 1fr;grid-template-areas:"back stop fwd" "horn light music"}}
-@media(prefers-reduced-motion:reduce){#start.busy span{animation:none;opacity:.6}}
-#panel{position:fixed;inset:0;background:var(--bg);padding:16px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;touch-action:auto}
-#panel h1{font-size:20px;margin:0 0 8px}
-#panel ol{margin:0;padding-left:22px;color:var(--soft);font-size:15px}
-#panel pre{margin:0;background:#0c211a;border-radius:14px;padding:12px;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
+#app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr)}
+#app.on{grid-template-rows:minmax(0,2fr) minmax(0,3fr)}
+
+header{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
+#status{background:#ffffffe6;border-radius:18px;padding:9px 14px;font-size:14px;min-width:0}
+#parents{pointer-events:auto;flex:none;width:44px;height:44px;border-radius:50%;background:#ffffffb3;display:grid;place-items:center}
+#parents svg{width:22px;fill:var(--ink);opacity:.75;transition:rotate 2s linear}
+#parents.hold svg{rotate:180deg}
+
+/* Landschaft: jede Ebene ist eine Kachel breiter als der Bildschirm und wandert beim Fahren um eine Kachel */
+#scene{position:relative;overflow:hidden;background:linear-gradient(#7fd0f5,#d9f3ff 70%);container-type:size}
+.layer{position:absolute;left:0;bottom:0;width:calc(100% + var(--w));background:repeat-x left bottom/var(--w) 100%;animation:roll var(--t) linear infinite paused}
+@keyframes roll{to{transform:translateX(calc(-1*var(--w)))}}
+.fwd .layer,.back .layer{animation-play-state:running}
+.back .layer{animation-direction:reverse}
+#sunny{position:absolute;right:16%;top:14%;width:18cqmin;height:18cqmin;border-radius:50%;background:#ffdf4d;box-shadow:0 0 0 3cqmin #ffe98055}
+#clouds{--w:420px;--t:26s;height:90px;bottom:auto;top:12%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 420 90'%3E%3Cg fill='white'%3E%3Cellipse cx='90' cy='50' rx='46' ry='16'/%3E%3Ccircle cx='76' cy='38' r='17'/%3E%3Ccircle cx='100' cy='34' r='21'/%3E%3Cellipse cx='300' cy='70' rx='36' ry='12'/%3E%3Ccircle cx='292' cy='60' r='14'/%3E%3Ccircle cx='310' cy='58' r='16'/%3E%3C/g%3E%3C/svg%3E")}
+#hills{--w:480px;--t:14s;height:62%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 200' preserveAspectRatio='none'%3E%3Cpath fill='%23a5dc86' d='M0 90C80 10 160 10 240 90S400 170 480 90V200H0z'/%3E%3C/svg%3E")}
+#trees{--w:400px;--t:5s;height:150px;bottom:20%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 150'%3E%3Cg fill='%238a5a3a'%3E%3Cpath d='M54 100h12v50H54zM214 110h10v40h-10zM334 95h12v55h-12z'/%3E%3C/g%3E%3Cg fill='%233f9e43'%3E%3Ccircle cx='60' cy='80' r='32'/%3E%3Ccircle cx='340' cy='75' r='34'/%3E%3C/g%3E%3Cpath fill='%232f8544' d='M219 50l28 42h-14l18 30h-64l18-30h-14z'/%3E%3Cg fill='%23ee4035'%3E%3Ccircle cx='48' cy='74' r='5'/%3E%3Ccircle cx='72' cy='88' r='5'/%3E%3Ccircle cx='66' cy='64' r='5'/%3E%3C/g%3E%3C/svg%3E")}
+#grass{--w:240px;--t:3s;height:22%;background-color:#6cc24a;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 60' preserveAspectRatio='none'%3E%3Cpath fill='%2358ab38' d='M0 34q60-10 120 0t120 0v26H0z'/%3E%3C/svg%3E")}
+#track{--w:48px;--t:.6s;height:22px;bottom:9%;background-size:48px 22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 22'%3E%3Crect x='14' y='6' width='20' height='16' rx='3' fill='%238a5a3a'/%3E%3Crect width='48' height='7' fill='%235b6675'/%3E%3Crect width='48' height='2' fill='%23a9b4c2'/%3E%3C/svg%3E")}
+
+#train{position:absolute;left:50%;bottom:calc(9% + 20px);width:min(88cqw,115cqh,560px);transform:translateX(-50%);overflow:visible}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fwd .wheel,.back .wheel,.busy .wheel{animation-play-state:running}
+.back .wheel{animation-direction:reverse}
+#body{animation:bob .45s ease-in-out infinite alternate paused}
+.fwd #body,.back #body{animation-play-state:running}
+.idle #body{animation:bob 1.1s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-3px)}}
+.puff{opacity:0;fill:#fff;transform-box:fill-box;transform-origin:center}
+.fwd .puff,.back .puff,.busy .puff{animation:puff 1.8s ease-out infinite}
+.puff:nth-child(2){animation-delay:.6s!important}.puff:nth-child(3){animation-delay:1.2s!important}
+@keyframes puff{0%{opacity:.95;transform:scale(.4)}to{opacity:0;transform:translate(-34px,-46px) scale(1.7)}}
+#train.toot{animation:toot .5s ease-out}
+@keyframes toot{30%{transform:translateX(-50%) translateY(-7%) rotate(-3deg)}70%{transform:translateX(-50%) rotate(1.5deg)}}
+#beam{fill:var(--lamp);opacity:0;transition:opacity .2s}
+.lit #beam{opacity:.6}
+#lamp{fill:var(--lamp)}
+.note{position:absolute;left:calc(50% + var(--x));bottom:45%;font-size:clamp(28px,12cqmin,56px);animation:note 1.6s ease-out forwards;pointer-events:none}
+@keyframes note{0%{opacity:0;transform:scale(.4)}20%{opacity:1}to{opacity:0;transform:translateY(-30cqh) rotate(20deg) scale(1.2)}}
+
+#start{position:fixed;inset:0;z-index:2;background:none;display:grid;place-items:end center;padding-bottom:max(5dvh,24px)}
+#start i{width:min(26vmin,132px);aspect-ratio:1;border-radius:50%;background:var(--go);box-shadow:0 8px 0 var(--go2),0 0 0 8px #fff;display:grid;place-items:center;animation:pulse 1s ease-in-out infinite alternate}
+#start svg{width:52%;fill:#fff;margin-left:10%}
+@keyframes pulse{to{scale:1.1}}
+#start.busy i,#start.off i{visibility:hidden}
+.idle #train{bottom:calc(30% + 20px)}.idle #track{bottom:30%}.idle #grass{height:45%}.idle #trees{bottom:42%}.idle #hills{height:72%}
+
+#play{position:relative;z-index:1;display:grid;gap:clamp(20px,5vmin,30px) clamp(12px,3vmin,22px);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);padding:clamp(14px,3vmin,24px) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#8a5a3a linear-gradient(#a26c47,#8a5a3a 30%)}
+.big{--d:9px;position:relative;border-radius:clamp(22px,7vmin,40px);display:grid;place-items:center;min-width:0;min-height:0;background:var(--c);color:#fff;box-shadow:0 var(--d) 0 var(--e),0 calc(var(--d) + 5px) 10px #0004;transition:transform .07s,box-shadow .07s}
+.big::before{content:"";position:absolute;inset:7px 12px auto;height:24%;border-radius:99px;background:#ffffff40}
+.big.down{transform:translateY(7px);--d:2px}
+.big svg{position:relative;width:min(66%,120px);height:min(70%,120px);fill:currentColor}
+.big span{position:relative;font-size:clamp(42px,13vmin,84px);line-height:1}
+#back{--c:var(--back);--e:var(--back2)}#stop{--c:var(--stop);--e:var(--stop2)}#fwd{--c:var(--go);--e:var(--go2)}
+#horn{--c:var(--sun);--e:var(--sun2);color:#5a3b00}#light{--c:#fff;--e:#b9c3cf;color:#ffb800}#music{--c:var(--star);--e:var(--star2)}
+#fwd.active,#back.active{outline:6px solid #fff;outline-offset:-3px}
+#fwd.active svg{animation:nudge .5s ease-in-out infinite alternate}#back.active svg{animation:nudge .5s ease-in-out infinite alternate-reverse}
+@keyframes nudge{from{translate:-6% 0}to{translate:6% 0}}
+#bulb{fill:var(--glow,#ffc62e);stroke:#23324a;stroke-width:1.4}
+
+#panel{position:fixed;inset:0;z-index:4;background:#eef7fc;padding:max(18px,env(safe-area-inset-top)) 18px max(18px,env(safe-area-inset-bottom));display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px;touch-action:auto}
+#panel h1{font-size:22px;margin:0 0 8px}
+#panel ol{margin:0;padding-left:22px;font-size:15px;font-weight:500}
+#panel pre{margin:0;background:#fff;border-radius:16px;padding:12px;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
 .row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.row button{background:var(--panel);border-radius:14px;min-height:52px;font-weight:700}
+.row button{background:var(--ink);color:#fff;border-radius:16px;min-height:52px}
+@media(prefers-reduced-motion:reduce){*,::before{animation:none!important}}
 </style>
 </head>
 <body>
-<div id="app">
-  <header><div id="status" role="status">Zug wecken und auf die Lok tippen</div><button id="parents" aria-label="Elternbereich, zwei Sekunden halten">⚙</button></header>
-  <button class="big" id="start" aria-label="Zug verbinden"><span>🚂</span></button>
+<div id="app" class="idle">
+  <header><div id="status" role="status">Zug wecken und auf die Lok tippen</div><button id="parents" aria-label="Elternbereich, zwei Sekunden halten"><svg viewBox="0 0 24 24"><path d="M10 1h4l.6 3 2 .9L19.200 3 22 5.800l-1.700 2.600.8 2L24 11v3l-2.900.6-.8 2L22 19.200 19.200 22l-2.600-1.700-2 .8L14 24h-4l-.6-2.900-2-.8L4.800 22 2 19.200l1.700-2.600-.8-2L0 14v-3l2.900-.6.8-2L2 5.800 4.800 3l2.600 1.900 2-.9zM12 8a4.500 4.500 0 100 9 4.500 4.500 0 000-9z"/></svg></button></header>
+  <div id="scene" aria-hidden="true">
+    <div id="sunny"></div>
+    <div class="layer" id="clouds"></div><div class="layer" id="hills"></div><div class="layer" id="grass"></div><div class="layer" id="trees"></div><div class="layer" id="track"></div>
+    <svg id="train" viewBox="0 0 320 150">
+      <path id="beam" d="M298 84L400 50v84z"/>
+      <g><circle class="puff" cx="256" cy="20" r="13"/><circle class="puff" cx="256" cy="20" r="13"/><circle class="puff" cx="256" cy="20" r="13"/></g>
+      <g id="body">
+        <rect x="108" y="108" width="32" height="8" rx="3" fill="#39465a"/>
+        <g><rect x="22" y="38" width="14" height="10" rx="3" fill="#ffb300"/><rect x="50" y="38" width="14" height="10" rx="3" fill="#ffb300"/><rect x="78" y="38" width="14" height="10" rx="3" fill="#ffb300"/>
+        <rect x="6" y="46" width="104" height="70" rx="12" fill="#ffc62e"/><rect x="6" y="96" width="104" height="20" rx="8" fill="#e8a40c"/>
+        <path d="M58 58l6 12 13 2-9.500 9 2.300 13L58 88l-11.800 6 2.300-13-9.500-9 13-2z" fill="#fff"/></g>
+        <rect x="246" y="26" width="22" height="34" rx="4" fill="#39465a"/><rect x="240" y="20" width="34" height="12" rx="5" fill="#23324a"/>
+        <circle cx="220" cy="54" r="11" fill="#ffc62e"/>
+        <rect x="190" y="54" width="106" height="60" rx="24" fill="#ee4035"/><rect x="190" y="54" width="60" height="60" fill="#ee4035"/>
+        <rect x="136" y="28" width="66" height="88" rx="8" fill="#2f9be8"/><rect x="128" y="18" width="82" height="15" rx="7" fill="#1c6fae"/>
+        <rect x="149" y="42" width="40" height="32" rx="8" fill="#dff4ff"/><circle cx="169" cy="60" r="10" fill="#ffd7a8"/><path d="M158 56a11 11 0 0122 0z" fill="#ee4035"/>
+        <rect x="136" y="106" width="162" height="13" rx="6" fill="#39465a"/><path d="M290 106h12l14 26h-26z" fill="#ffc62e"/>
+        <circle cx="248" cy="78" r="8" fill="#fff"/><circle cx="272" cy="78" r="8" fill="#fff"/><circle cx="250" cy="79" r="4" fill="#23324a"/><circle cx="274" cy="79" r="4" fill="#23324a"/>
+        <path d="M250 93q11 10 22 0" fill="none" stroke="#23324a" stroke-width="4" stroke-linecap="round"/>
+        <circle id="lamp" cx="296" cy="84" r="8" stroke="#39465a" stroke-width="4"/>
+      </g>
+      <g id="wheels"></g>
+    </svg>
+  </div>
+  <button id="start" aria-label="Zug verbinden"><i><svg viewBox="0 0 24 24"><path d="M5 3.500v17a1.500 1.500 0 002.300 1.200l13-8.500a1.500 1.500 0 000-2.400l-13-8.500A1.500 1.500 0 005 3.500z"/></svg></i></button>
   <div id="play" hidden>
-    <button class="big" id="fwd" aria-label="Vorwärts"><svg viewBox="0 0 24 24"><path d="M4 9h8V3l9 9-9 9v-6H4z"/></svg></button>
-    <button class="big" id="stop" aria-label="Stopp"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></button>
-    <button class="big" id="back" aria-label="Rückwärts"><svg viewBox="0 0 24 24"><path d="M20 9h-8V3l-9 9 9 9v-6h8z"/></svg></button>
-    <button class="big" id="horn" aria-label="Hupe"><span>📯</span></button>
-    <button class="big" id="light" aria-label="Licht wechseln"><span>💡</span></button>
+    <button class="big" id="back" aria-label="Rückwärts"><svg viewBox="0 0 24 24"><path d="M21 8.500h-8V4.600c0-1.200-1.400-1.800-2.300-1L2.600 11a1.400 1.400 0 000 2l8.100 7.400c.9.800 2.300.2 2.300-1v-3.900h8a1.500 1.500 0 001.500-1.500v-4A1.500 1.500 0 0021 8.500z"/></svg></button>
+    <button class="big" id="stop" aria-label="Stopp"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg></button>
+    <button class="big" id="fwd" aria-label="Vorwärts"><svg viewBox="0 0 24 24"><path d="M3 8.500h8V4.600c0-1.200 1.400-1.800 2.300-1l8.100 7.400a1.400 1.400 0 010 2l-8.100 7.400c-.9.800-2.300.2-2.300-1v-3.900H3A1.500 1.500 0 011.500 14v-4A1.500 1.500 0 013 8.500z"/></svg></button>
+    <button class="big" id="horn" aria-label="Hupe"><svg viewBox="0 0 24 24"><path d="M2.500 9H7l8-5.500c.7-.5 1.500 0 1.500.8v15.400c0 .8-.8 1.300-1.500.8L7 15H2.500A1.500 1.500 0 011 13.500v-3A1.500 1.500 0 012.500 9z"/><path d="M19 8.500q2 3.500 0 7M21.500 6q3 6 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button>
+    <button class="big" id="light" aria-label="Licht wechseln"><svg viewBox="0 0 24 24"><path id="bulb" d="M12 2a7 7 0 00-4 12.700c.7.5 1 1.300 1 2.300h6c0-1 .3-1.800 1-2.300A7 7 0 0012 2z"/><path d="M9 18.500h6M10 21.500h4" stroke="#23324a" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="big" id="music" aria-label="Musik wechseln"><span>🎵</span></button>
   </div>
 </div>
@@ -69,7 +139,7 @@ const frame=(...b)=>Uint8Array.of(b.length+2,0,...b);
 const multi=(sub,a)=>frame(0x81,0x34,0x11,0x51,1,sub,1,a,0);
 const motor=v=>frame(0x81,0x32,0x11,0x51,0,v&255);
 const BATTERY=frame(1,6,5), REPORT=frame(0x41,0x34,1,1,0,0,0,1), SPEED=50;
-const LIGHTS=[[1,'#fff'],[8,'#ffd23c'],[7,'#3fc25a'],[15,'#2f6fe0'],[12,'#e8392e'],[0,'#3a6353']];
+const LIGHTS=[[1,'#fff'],[8,'#ffd23c'],[7,'#3fc25a'],[15,'#2f6fe0'],[12,'#e8392e'],[0,'#8793a3']];
 const MUSIC=[[1,'🏖️'],[2,'☕'],[3,'🌙'],[4,'🎂'],[5,'🌦️'],[0,'⭐']];
 const $=id=>document.getElementById(id);
 const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -83,9 +153,23 @@ let light=-1,tune=-1;
 function show(){
   $('start').hidden=!!chr;$('play').hidden=!chr;
   $('start').disabled=busy;$('start').classList.toggle('busy',busy);
+  $('app').classList.toggle('on',!!chr);$('app').classList.toggle('idle',!chr);
+  $('scene').classList.toggle('busy',busy&&!chr);
   if(!chr) showDir(0);
 }
-function showDir(d){$('fwd').classList.toggle('active',d>0);$('back').classList.toggle('active',d<0)}
+function showDir(d){
+  for(const [id,on] of [['fwd',d>0],['back',d<0]]){$(id).classList.toggle('active',on);$('scene').classList.toggle(id,on)}
+}
+// Räder: Mitte x, Radius
+$('wheels').innerHTML=[[34,17],[82,17],[162,21],[212,21],[262,21]].map(([x,q])=>
+  `<g class="wheel"><circle cx="${x}" cy="${148-q}" r="${q}" fill="#23324a"/><circle cx="${x}" cy="${148-q}" r="${q*.68}" fill="#ffc62e"/><path d="M${x-q*.6} ${148-q}h${q*1.2}M${x} ${148-q*1.6}v${q*1.2}" stroke="#23324a" stroke-width="3.500"/><circle cx="${x}" cy="${148-q}" r="4" fill="#23324a"/></g>`).join('');
+function toot(){const t=$('train');t.classList.remove('toot');t.getBoundingClientRect();t.classList.add('toot')}
+function notes(icon){
+  for(const x of [-28,0,28]){
+    const n=document.createElement('div');n.className='note';n.textContent=x?'🎵':icon;n.style.setProperty('--x',x+'cqw');
+    $('scene').append(n);setTimeout(()=>n.remove(),1700);
+  }
+}
 function drive(d){showDir(d);send('Fahren '+d,motor(d*SPEED))}
 // Web Bluetooth verträgt immer nur einen Vorgang gleichzeitig
 function send(name,frame){
@@ -164,9 +248,9 @@ function press(id,action){
 press('fwd',()=>drive(1));
 press('back',()=>drive(-1));
 press('stop',()=>drive(0));
-press('horn',()=>send('Hupe',multi(7,0)));
-press('light',()=>{light=(light+1)%LIGHTS.length;const [v,c]=LIGHTS[light];$('light').style.setProperty('--c',c);send('Licht '+v,multi(4,v))});
-press('music',()=>{tune=(tune+1)%MUSIC.length;const [v,icon]=MUSIC[tune];$('music').firstChild.textContent=icon;send('Musik '+v,multi(6,v))});
+press('horn',()=>{toot();send('Hupe',multi(7,0))});
+press('light',()=>{light=(light+1)%LIGHTS.length;const [v,c]=LIGHTS[light];$('light').style.setProperty('--glow',c);$('scene').style.setProperty('--lamp',c);$('scene').classList.toggle('lit',v>0);send('Licht '+v,multi(4,v))});
+press('music',()=>{tune=(tune+1)%MUSIC.length;const [v,icon]=MUSIC[tune];$('music').firstChild.textContent=icon;notes(icon);send('Musik '+v,multi(6,v))});
 
 // Elternbereich öffnet erst nach zwei Sekunden Halten
 let hold;
@@ -189,7 +273,7 @@ $('copy').onclick=async()=>{
   setTimeout(()=>$('copy').textContent='Kopieren',2000);
 };
 log(navigator.userAgent);
-if(!navigator.bluetooth){$('start').disabled=true;status('Dieser Browser unterstützt kein Web Bluetooth. Nimm Chrome auf Android oder am Computer.')}
+if(!navigator.bluetooth){$('start').disabled=true;$('start').classList.add('off');status('Dieser Browser unterstützt kein Web Bluetooth. Nimm Chrome auf Android oder am Computer.')}
 </script>
 </body>
 </html>
