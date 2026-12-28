@@ -36,3 +36,7 @@ Alles liegt in `web/`, ohne Build-Schritt:
 Die Zugbefehle beruhen auf [ha-duplo-train](https://github.com/KostaMadorsky/ha-duplo-train) und [duplo-train-10427-ble2mqtt](https://github.com/micschr0/duplo-train-10427-ble2mqtt), beide MIT-lizenziert.
 
 Dieses Projekt steht in keiner Verbindung zur LEGO Gruppe.
+
+## Lizenz
+
+[MIT](LICENSE)
