@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#17352b">
+<title>ZugFunk</title>
+<style>
+:root{--bg:#17352b;--panel:#214639;--ink:#f6f5e9;--soft:#b9cdbf;--go:#c3dc3c;--stop:#d8352a;--sun:#ffd15c;--star:#8a42ad;--sky:#4aa3e0}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.4 Nunito,Roboto,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:10px;min-height:44px}
+#status{flex:1;min-width:0;font-size:14px;color:var(--soft)}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:none}
+button:focus-visible{outline:4px solid #fff;outline-offset:3px}
+#parents{width:44px;height:44px;border-radius:50%;background:none;color:var(--soft);font-size:22px;opacity:.7}
+#parents.hold{background:var(--panel);opacity:1}
+.big{border-radius:32px;display:grid;place-items:center;min-width:0;min-height:0;background:var(--c);color:var(--i,#fff);box-shadow:0 8px 0 #0c211a;transition:transform .08s}
+.big.down{transform:translateY(6px);box-shadow:0 2px 0 #0c211a}
+.big svg{width:min(60%,110px);height:min(70%,110px);fill:currentColor}
+.big span{font-size:clamp(44px,11vmin,84px);line-height:1}
+#start{--c:var(--sun);width:100%;height:100%}
+#start span{font-size:min(45vmin,240px)}
+#start.busy span{animation:wiggle .7s infinite alternate ease-in-out}
+@keyframes wiggle{from{transform:translateX(-14%)}to{transform:translateX(14%)}}
+#play{height:100%;display:grid;gap:16px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.4fr 1.4fr 1fr 1fr;grid-template-areas:"fwd fwd" "stop stop" "back horn" "light music"}
+#fwd{grid-area:fwd;--c:var(--go);--i:#1c2b0a}#stop{grid-area:stop;--c:var(--stop)}#back{grid-area:back;--c:var(--sky)}
+#horn{grid-area:horn;--c:var(--sun)}#light{grid-area:light;--c:#fff}#music{grid-area:music;--c:var(--star)}
+#fwd.active,#back.active{outline:8px solid #fff;outline-offset:-8px}
+@media(orientation:landscape){#play{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1.3fr 1fr;grid-template-areas:"back stop fwd" "horn light music"}}
+@media(prefers-reduced-motion:reduce){#start.busy span{animation:none;opacity:.6}}
+#panel{position:fixed;inset:0;background:var(--bg);padding:16px;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;touch-action:auto}
+#panel h1{font-size:20px;margin:0 0 8px}
+#panel ol{margin:0;padding-left:22px;color:var(--soft);font-size:15px}
+#panel pre{margin:0;background:#0c211a;border-radius:14px;padding:12px;overflow:auto;touch-action:pan-y;user-select:text;-webkit-user-select:text;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.5 ui-monospace,monospace}
+.row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.row button{background:var(--panel);border-radius:14px;min-height:52px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="app">
+  <header><div id="status" role="status">Zug wecken und auf die Lok tippen</div><button id="parents" aria-label="Elternbereich, zwei Sekunden halten">⚙</button></header>
+  <button class="big" id="start" aria-label="Zug verbinden"><span>🚂</span></button>
+  <div id="play" hidden>
+    <button class="big" id="fwd" aria-label="Vorwärts"><svg viewBox="0 0 24 24"><path d="M4 9h8V3l9 9-9 9v-6H4z"/></svg></button>
+    <button class="big" id="stop" aria-label="Stopp"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/></svg></button>
+    <button class="big" id="back" aria-label="Rückwärts"><svg viewBox="0 0 24 24"><path d="M20 9h-8V3l-9 9 9 9v-6h8z"/></svg></button>
+    <button class="big" id="horn" aria-label="Hupe"><span>📯</span></button>
+    <button class="big" id="light" aria-label="Licht wechseln"><span>💡</span></button>
+    <button class="big" id="music" aria-label="Musik wechseln"><span>🎵</span></button>
+  </div>
+</div>
+<div id="panel" hidden>
+  <div><h1>Elternbereich</h1><ol>
+    <li>LEGO- und ZugFunk-App schließen, Zug mit dem grünen Knopf wecken.</li>
+    <li>Auf die Lok tippen, Zug auswählen, eine Kopplungsabfrage bestätigen.</li>
+    <li>Zum Testen hupen, dann den Zug aus- und einschalten und alles noch einmal.</li>
+  </ol></div>
+  <pre id="log" aria-label="Protokoll"></pre>
+  <div class="row"><button id="copy">Kopieren</button><button id="off">Trennen</button><button id="close">Zurück</button></div>
+</div>
+<script>
+// Kinder-Oberfläche per Web Bluetooth. Protokoll wie in Train.java und assets/index.html.
+const SERVICE='00001623-1212-efde-1623-785feabcd123', CHARACTERISTIC='00001624-1212-efde-1623-785feabcd123';
+const frame=(...b)=>Uint8Array.of(b.length+2,0,...b);
+const multi=(sub,a)=>frame(0x81,0x34,0x11,0x51,1,sub,1,a,0);
+const motor=v=>frame(0x81,0x32,0x11,0x51,0,v&255);
+const BATTERY=frame(1,6,5), REPORT=frame(0x41,0x34,1,1,0,0,0,1), SPEED=50;
+const LIGHTS=[[1,'#fff'],[8,'#ffd23c'],[7,'#3fc25a'],[15,'#2f6fe0'],[12,'#e8392e'],[0,'#3a6353']];
+const MUSIC=[[1,'🏖️'],[2,'☕'],[3,'🌙'],[4,'🎂'],[5,'🌦️'],[0,'⭐']];
+const $=id=>document.getElementById(id);
+const hex=b=>[...b].map(x=>x.toString(16).padStart(2,'0')).join('');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const status=t=>{$('status').textContent=t;log(t)};
+function log(t){$('log').textContent+=new Date().toLocaleTimeString('de')+'  '+t+'\n'}
+let device=null,chr=null,answered=false,busy=false,queue=Promise.resolve();
+
+let light=-1,tune=-1;
+
+function show(){
+  $('start').hidden=!!chr;$('play').hidden=!chr;
+  $('start').disabled=busy;$('start').classList.toggle('busy',busy);
+  if(!chr) showDir(0);
+}
+function showDir(d){$('fwd').classList.toggle('active',d>0);$('back').classList.toggle('active',d<0)}
+function drive(d){showDir(d);send('Fahren '+d,motor(d*SPEED))}
+// Web Bluetooth verträgt immer nur einen Vorgang gleichzeitig
+function send(name,frame){
+  const c=chr;
+  queue=queue.then(async()=>{
+    if(!c||c!==chr) return;
+    try{await c.writeValueWithoutResponse(frame);log('→ '+name+' '+hex(frame))}
+    catch(e){log('✗ '+name+': '+e.name+' '+e.message)}
+  });
+  return queue;
+}
+function onData(e){
+  const v=e.target.value,d=new Uint8Array(v.buffer,v.byteOffset,v.byteLength);
+  log('← '+hex(d));
+  if(d[2]===1&&d[3]===6&&d.length>5){
+    if(!answered) send('Meldungen',REPORT);
+    answered=true;status('Akku '+d[5]+' %');
+  }
+  // Der Zug meldet, wenn er von selbst anhält oder die Richtung wechselt
+  if(d[2]===0x45&&d[3]===0x34&&d[4]===1&&d[5]===0xa0) showDir(Math.sign(d[6]+(d[7]||0)*256-100));
+}
+function onClosed(){chr=null;show();status('Getrennt. Zug wecken und auf die Lok tippen')}
+function timeout(promise,ms,text){
+  let t;
+  return Promise.race([promise,new Promise((_,no)=>t=setTimeout(()=>no(new Error(text)),ms))]).finally(()=>clearTimeout(t));
+}
+async function ask(times){
+  for(let i=0;i<times&&chr&&!answered;i++){await send('Akku-Abfrage',BATTERY);await wait(1000)}
+}
+async function connect(){
+  if(busy||chr) return;
+  busy=true;answered=false;show();
+  try{
+    status('Zug auswählen …');
+    const picked=await navigator.bluetooth.requestDevice({
+      filters:[{services:[SERVICE]},{manufacturerData:[{companyIdentifier:0x0397}]}],optionalServices:[SERVICE]});
+    if(picked!==device){device=picked;device.addEventListener('gattserverdisconnected',onClosed)}
+    status('Verbinde mit '+(device.name||'Zug')+' …');
+    const server=await timeout(device.gatt.connect(),20000,'Zeitüberschreitung beim Verbinden');
+    const service=await timeout(server.getPrimaryService(SERVICE),15000,'Zeitüberschreitung bei der Dienstsuche');
+    const c=await service.getCharacteristic(CHARACTERISTIC);
+    const p=c.properties;
+    log('Eigenschaften: '+['read','write','writeWithoutResponse','notify'].filter(k=>p[k]).join(', '));
+    c.oncharacteristicvaluechanged=onData;
+    // Kann die Kopplungsabfrage auslösen, daher viel Zeit
+    await timeout(c.startNotifications(),40000,'Zeitüberschreitung beim Anmelden');
+    log('Benachrichtigungen aktiv');
+    chr=c;show();stayAwake();
+    status('Verbunden, warte auf Antwort …');
+    await wait(500);
+    await ask(5);
+    if(chr&&!answered&&(p.read||p.write)){
+      // Ein bestätigter Zugriff kann den Browser dazu bringen, doch noch zu koppeln
+      status('Keine Antwort, versuche das Koppeln anzustoßen …');
+      try{
+        await timeout(p.read?c.readValue():c.writeValueWithResponse(BATTERY),40000,'Zeitüberschreitung');
+        log('Bestätigter Zugriff erfolgreich');
+      }catch(e){log('Bestätigter Zugriff: '+e.name+' '+e.message)}
+      await ask(5);
+    }
+    if(chr&&!answered) status('Verbunden, aber der Zug antwortet nicht. Vermutlich fehlt die Kopplung. Die Hupe trotzdem einmal probieren.');
+  }catch(e){
+    status(e.name==='NotFoundError'?'Kein Zug ausgewählt':'Fehler: '+e.name+' '+e.message);
+    if(device&&device.gatt.connected) device.gatt.disconnect();
+  }
+  busy=false;show();
+}
+$('start').onclick=connect;
+// Kinder rutschen beim Drücken weg, daher zählt schon das Berühren; click nur für die Tastatur
+function press(id,action){
+  const b=$(id);
+  b.onpointerdown=()=>{b.classList.add('down');action()};
+  b.onpointerup=b.onpointercancel=b.onpointerleave=()=>b.classList.remove('down');
+  b.onclick=e=>{if(e.detail===0) action()};
+}
+press('fwd',()=>drive(1));
+press('back',()=>drive(-1));
+press('stop',()=>drive(0));
+press('horn',()=>send('Hupe',multi(7,0)));
+press('light',()=>{light=(light+1)%LIGHTS.length;const [v,c]=LIGHTS[light];$('light').style.setProperty('--c',c);send('Licht '+v,multi(4,v))});
+press('music',()=>{tune=(tune+1)%MUSIC.length;const [v,icon]=MUSIC[tune];$('music').firstChild.textContent=icon;send('Musik '+v,multi(6,v))});
+
+// Elternbereich öffnet erst nach zwei Sekunden Halten
+let hold;
+const release=()=>{clearTimeout(hold);$('parents').classList.remove('hold')};
+const openPanel=()=>{release();$('panel').hidden=false};
+$('parents').onpointerdown=()=>{$('parents').classList.add('hold');hold=setTimeout(openPanel,2000)};
+$('parents').onpointerup=$('parents').onpointercancel=$('parents').onpointerleave=release;
+$('parents').onclick=e=>{if(e.detail===0) openPanel()};
+$('close').onclick=()=>$('panel').hidden=true;
+$('off').onclick=async()=>{if(chr){await send('Stopp',motor(0));device.gatt.disconnect()}};
+document.oncontextmenu=e=>{if(!e.target.closest('#log')) e.preventDefault()};
+
+// Ist die Seite nicht mehr zu sehen, soll der Zug nicht allein weiterfahren
+document.onvisibilitychange=()=>{if(document.hidden){if(chr) drive(0)}else stayAwake()};
+async function stayAwake(){if(chr) try{await navigator.wakeLock.request('screen')}catch(e){}}
+
+$('copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText($('log').textContent);$('copy').textContent='Kopiert'}
+  catch(e){$('copy').textContent='Geht nicht'}
+  setTimeout(()=>$('copy').textContent='Kopieren',2000);
+};
+log(navigator.userAgent);
+if(!navigator.bluetooth){$('start').disabled=true;status('Dieser Browser unterstützt kein Web Bluetooth. Nimm Chrome auf Android oder am Computer.')}
+</script>
+</body>
+</html>
