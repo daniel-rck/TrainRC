@@ -3,3 +3,4 @@
 *.idsig
 *.keystore
 *.jks
+/.wrangler/

@@ -1,0 +1,7 @@
+{
+  "$schema": "https://unpkg.com/wrangler@4/config-schema.json",
+  "name": "zugfunk",
+  "compatibility_date": "2026-12-01",
+  // Nur statische Dateien, kein Worker-Skript
+  "assets": { "directory": "./web" }
+}
