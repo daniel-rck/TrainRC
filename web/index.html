@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#7fd0f5">
 <title>ZugFunk</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🚂%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
 :root{--ink:#23324a;--soil:#8a5a3a;--go:#58c13b;--go2:#3b9223;--stop:#ee4035;--stop2:#b3231a;--back:#2f9be8;--back2:#1c6fae;--sun:#ffc62e;--sun2:#d39407;--star:#a257d6;--star2:#7533a6;--lamp:#fff6c9}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -15,7 +16,7 @@ body{background:var(--soil);color:var(--ink);font:600 16px/1.35 ui-rounded,Nunit
 button{font:inherit;color:inherit;border:0;padding:0;cursor:pointer;touch-action:none}
 button:focus-visible{outline:4px solid #fff;outline-offset:3px}
 #app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr)}
-#app.on{grid-template-rows:minmax(0,2fr) minmax(0,3fr)}
+#app.on{grid-template-rows:minmax(0,1.7fr) minmax(0,3.3fr)}
 
 header{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));display:flex;align-items:flex-start;justify-content:space-between;gap:10px;pointer-events:none}
 #status{background:#ffffffe6;border-radius:18px;padding:9px 14px;font-size:14px;min-width:0}
@@ -25,7 +26,7 @@ header{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(
 
 /* Landschaft: jede Ebene ist eine Kachel breiter als der Bildschirm und wandert beim Fahren um eine Kachel */
 #scene{position:relative;overflow:hidden;background:linear-gradient(#7fd0f5,#d9f3ff 70%);container-type:size}
-.layer{position:absolute;left:0;bottom:0;width:calc(100% + var(--w));background:repeat-x left bottom/var(--w) 100%;animation:roll var(--t) linear infinite paused}
+.layer{position:absolute;left:0;bottom:0;width:calc(100% + var(--w));background:repeat-x left bottom/var(--w) 100%;animation:roll calc(var(--t)*var(--k,1)) linear infinite paused}
 @keyframes roll{to{transform:translateX(calc(-1*var(--w)))}}
 .fwd .layer,.back .layer{animation-play-state:running}
 .back .layer{animation-direction:reverse}
@@ -37,7 +38,7 @@ header{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(
 #track{--w:48px;--t:.6s;height:22px;bottom:9%;background-size:48px 22px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 22'%3E%3Crect x='14' y='6' width='20' height='16' rx='3' fill='%238a5a3a'/%3E%3Crect width='48' height='7' fill='%235b6675'/%3E%3Crect width='48' height='2' fill='%23a9b4c2'/%3E%3C/svg%3E")}
 
 #train{position:absolute;left:50%;bottom:calc(9% + 20px);width:min(88cqw,115cqh,560px);transform:translateX(-50%);overflow:visible}
-.wheel{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite paused}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin calc(1s*var(--k,1)) linear infinite paused}
 @keyframes spin{to{transform:rotate(360deg)}}
 .fwd .wheel,.back .wheel,.busy .wheel{animation-play-state:running}
 .back .wheel{animation-direction:reverse}
@@ -64,12 +65,17 @@ header{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(
 #start.busy i,#start.off i{visibility:hidden}
 .idle #train{bottom:calc(30% + 20px)}.idle #track{bottom:30%}.idle #grass{height:45%}.idle #trees{bottom:42%}.idle #hills{height:72%}
 
-#play{position:relative;z-index:1;display:grid;gap:clamp(20px,5vmin,30px) clamp(12px,3vmin,22px);grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1.35fr) minmax(0,1fr);padding:clamp(14px,3vmin,24px) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#8a5a3a linear-gradient(#a26c47,#8a5a3a 30%)}
+#play{position:relative;z-index:1;display:grid;gap:clamp(20px,5vmin,30px) clamp(12px,3vmin,22px);grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1fr);padding:clamp(14px,3vmin,24px) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:#8a5a3a linear-gradient(#a26c47,#8a5a3a 30%)}
 .big{--d:9px;position:relative;border-radius:clamp(22px,7vmin,40px);display:grid;place-items:center;min-width:0;min-height:0;background:var(--c);color:#fff;box-shadow:0 var(--d) 0 var(--e),0 calc(var(--d) + 5px) 10px #0004;transition:transform .07s,box-shadow .07s}
 .big::before{content:"";position:absolute;inset:7px 12px auto;height:24%;border-radius:99px;background:#ffffff40}
 .big.down{transform:translateY(7px);--d:2px}
 .big svg{position:relative;width:min(66%,120px);height:min(70%,120px);fill:currentColor}
 .big span{position:relative;font-size:clamp(42px,13vmin,84px);line-height:1}
+.big{grid-column:span 2}
+.speed{--c:#f3dcc0;--e:#c79f74}
+.speed[aria-pressed=true]{--c:#fff;outline:6px solid var(--sun);outline-offset:-3px}
+.speed[aria-pressed=false] span{opacity:.6}
+@media(orientation:landscape){#play{grid-template-rows:minmax(0,1.2fr) minmax(0,1fr)}.speed,#horn,#light,#music{grid-column:span 1}}
 #back{--c:var(--back);--e:var(--back2)}#stop{--c:var(--stop);--e:var(--stop2)}#fwd{--c:var(--go);--e:var(--go2)}
 #horn{--c:var(--sun);--e:var(--sun2);color:#5a3b00}#light{--c:#fff;--e:#b9c3cf;color:#ffb800}#music{--c:var(--star);--e:var(--star2)}
 #fwd.active,#back.active{outline:6px solid #fff;outline-offset:-3px}
@@ -118,6 +124,9 @@ header{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(
     <button class="big" id="back" aria-label="Rückwärts"><svg viewBox="0 0 24 24"><path d="M21 8.500h-8V4.600c0-1.200-1.400-1.800-2.300-1L2.600 11a1.400 1.400 0 000 2l8.100 7.400c.9.800 2.300.2 2.300-1v-3.900h8a1.500 1.500 0 001.500-1.500v-4A1.500 1.500 0 0021 8.500z"/></svg></button>
     <button class="big" id="stop" aria-label="Stopp"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/></svg></button>
     <button class="big" id="fwd" aria-label="Vorwärts"><svg viewBox="0 0 24 24"><path d="M3 8.500h8V4.600c0-1.200 1.400-1.800 2.300-1l8.100 7.400a1.400 1.400 0 010 2l-8.100 7.400c-.9.800-2.300.2-2.300-1v-3.900H3A1.500 1.500 0 011.500 14v-4A1.500 1.500 0 013 8.500z"/></svg></button>
+    <button class="big speed" id="slow" aria-label="Langsam" aria-pressed="false"><span>🐢</span></button>
+    <button class="big speed" id="mid" aria-label="Mittel" aria-pressed="true"><span>🐇</span></button>
+    <button class="big speed" id="fast" aria-label="Schnell" aria-pressed="false"><span>🚀</span></button>
     <button class="big" id="horn" aria-label="Hupe"><svg viewBox="0 0 24 24"><path d="M2.500 9H7l8-5.500c.7-.5 1.500 0 1.500.8v15.400c0 .8-.8 1.300-1.500.8L7 15H2.500A1.500 1.500 0 011 13.500v-3A1.500 1.500 0 012.500 9z"/><path d="M19 8.500q2 3.500 0 7M21.500 6q3 6 0 12" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round"/></svg></button>
     <button class="big" id="light" aria-label="Licht wechseln"><svg viewBox="0 0 24 24"><path id="bulb" d="M12 2a7 7 0 00-4 12.700c.7.5 1 1.300 1 2.300h6c0-1 .3-1.800 1-2.300A7 7 0 0012 2z"/><path d="M9 18.500h6M10 21.500h4" stroke="#23324a" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="big" id="music" aria-label="Musik wechseln"><span>🎵</span></button>
@@ -125,20 +134,21 @@ header{position:fixed;z-index:3;top:max(10px,env(safe-area-inset-top));left:max(
 </div>
 <div id="panel" hidden>
   <div><h1>Elternbereich</h1><ol>
-    <li>LEGO- und ZugFunk-App schließen, Zug mit dem grünen Knopf wecken.</li>
+    <li>LEGO-App schließen, Zug mit dem grünen Knopf wecken.</li>
     <li>Auf die Lok tippen, Zug auswählen, eine Kopplungsabfrage bestätigen.</li>
-    <li>Zum Testen hupen, dann den Zug aus- und einschalten und alles noch einmal.</li>
+    <li>Als App: im Chrome-Menü „App installieren“ wählen. Sie läuft danach auch ohne Internet.</li>
   </ol></div>
   <pre id="log" aria-label="Protokoll"></pre>
   <div class="row"><button id="copy">Kopieren</button><button id="off">Trennen</button><button id="close">Zurück</button></div>
 </div>
 <script>
-// Kinder-Oberfläche per Web Bluetooth. Protokoll wie in Train.java und assets/index.html.
+// Kinder-Oberfläche per Web Bluetooth. Zugbefehle nach KostaMadorsky/ha-duplo-train und micschr0/duplo-train-10427-ble2mqtt (beide MIT).
 const SERVICE='00001623-1212-efde-1623-785feabcd123', CHARACTERISTIC='00001624-1212-efde-1623-785feabcd123';
 const frame=(...b)=>Uint8Array.of(b.length+2,0,...b);
 const multi=(sub,a)=>frame(0x81,0x34,0x11,0x51,1,sub,1,a,0);
 const motor=v=>frame(0x81,0x32,0x11,0x51,0,v&255);
-const BATTERY=frame(1,6,5), REPORT=frame(0x41,0x34,1,1,0,0,0,1), SPEED=50;
+const BATTERY=frame(1,6,5), REPORT=frame(0x41,0x34,1,1,0,0,0,1);
+const SPEEDS={slow:30,mid:50,fast:100};
 const LIGHTS=[[1,'#fff'],[8,'#ffd23c'],[7,'#3fc25a'],[15,'#2f6fe0'],[12,'#e8392e'],[0,'#8793a3']];
 const MUSIC=[[1,'🏖️'],[2,'☕'],[3,'🌙'],[4,'🎂'],[5,'🌦️'],[0,'⭐']];
 const $=id=>document.getElementById(id);
@@ -148,7 +158,7 @@ const status=t=>{$('status').textContent=t;log(t)};
 function log(t){$('log').textContent+=new Date().toLocaleTimeString('de')+'  '+t+'\n'}
 let device=null,chr=null,answered=false,busy=false,queue=Promise.resolve();
 
-let light=-1,tune=-1;
+let light=-1,tune=-1,dir=0,speed=SPEEDS.mid;
 
 function show(){
   $('start').hidden=!!chr;$('play').hidden=!chr;
@@ -158,6 +168,7 @@ function show(){
   if(!chr) showDir(0);
 }
 function showDir(d){
+  dir=d;
   for(const [id,on] of [['fwd',d>0],['back',d<0]]){$(id).classList.toggle('active',on);$('scene').classList.toggle(id,on)}
 }
 // Räder: Mitte x, Radius
@@ -170,7 +181,13 @@ function notes(icon){
     $('scene').append(n);setTimeout(()=>n.remove(),1700);
   }
 }
-function drive(d){showDir(d);send('Fahren '+d,motor(d*SPEED))}
+function drive(d){showDir(d);send('Fahren '+d*speed,motor(d*speed))}
+function setSpeed(id){
+  speed=SPEEDS[id];
+  for(const k in SPEEDS) $(k).setAttribute('aria-pressed',k===id);
+  $('scene').style.setProperty('--k',SPEEDS.mid/speed);
+  if(dir) drive(dir);
+}
 // Web Bluetooth verträgt immer nur einen Vorgang gleichzeitig
 function send(name,frame){
   const c=chr;
@@ -248,6 +265,7 @@ function press(id,action){
 press('fwd',()=>drive(1));
 press('back',()=>drive(-1));
 press('stop',()=>drive(0));
+for(const id in SPEEDS) press(id,()=>setSpeed(id));
 press('horn',()=>{toot();send('Hupe',multi(7,0))});
 press('light',()=>{light=(light+1)%LIGHTS.length;const [v,c]=LIGHTS[light];$('light').style.setProperty('--glow',c);$('scene').style.setProperty('--lamp',c);$('scene').classList.toggle('lit',v>0);send('Licht '+v,multi(4,v))});
 press('music',()=>{tune=(tune+1)%MUSIC.length;const [v,icon]=MUSIC[tune];$('music').firstChild.textContent=icon;notes(icon);send('Musik '+v,multi(6,v))});
@@ -273,6 +291,7 @@ $('copy').onclick=async()=>{
   setTimeout(()=>$('copy').textContent='Kopieren',2000);
 };
 log(navigator.userAgent);
+if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e=>log('Offline-Modus nicht verfügbar: '+e.message));
 if(!navigator.bluetooth){$('start').disabled=true;$('start').classList.add('off');status('Dieser Browser unterstützt kein Web Bluetooth. Nimm Chrome auf Android oder am Computer.')}
 </script>
 </body>

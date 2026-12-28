@@ -1,67 +1,35 @@
 # ZugFunk
 
-Android-App, die den LEGO DUPLO Zug 10427/10428 per Bluetooth steuert.
+Web-App, die den LEGO DUPLO Zug 10427/10428 per Bluetooth steuert, gemacht für Kleinkinder: wenige große Knöpfe mit Bildern statt Text.
 
-- Vor, zurück, Stopp und Tempo von 30 bis 100 %
-- Hupe und Licht in fünf Farben
-- Sechs Klangwelten für den lila Stein: Standard, Strand, Café, Schlaflied, Geburtstag, Wetter
-- Anzeige des Akkustands
+**[zugfunk.daniel-rck.workers.dev](https://zugfunk.daniel-rck.workers.dev)**
+
+- Vor, zurück und Stopp in drei Geschwindigkeiten: Schildkröte (30 %), Hase (50 %), Rakete (100 %)
+- Hupe, Licht in fünf Farben, sechs Klangwelten
+- Eine gezeichnete Lok macht mit, was der echte Zug tut
 - Der Zug hält an, sobald die App nicht mehr zu sehen ist
 
-## Installieren
+## Benutzen
 
-Voraussetzung ist ein Handy mit Android 6 oder neuer und Bluetooth LE.
+1. Die Seite in Chrome auf Android öffnen. Im Chrome-Menü „App installieren“ wählen, dann läuft sie auch ohne Internet.
+2. Die LEGO-App schließen und den Zug mit dem grünen Knopf an der Unterseite wecken.
+3. Auf die Lok tippen, den Zug auswählen und die Kopplung bestätigen, falls eine Abfrage kommt.
 
-1. `ZugFunk.apk` aus dem [neuesten Release](https://github.com/daniel-rck/ZugFunk/releases/latest) auf dem Handy herunterladen.
-2. Eine ältere Version der App vorher deinstallieren, falls Android die Installation sonst ablehnt.
-3. Die Datei öffnen und die Installation aus dieser Quelle erlauben, wenn Android danach fragt.
+Das Zahnrad zwei Sekunden gedrückt halten öffnet den Elternbereich mit Anleitung, Protokoll und „Trennen“.
 
-## Verbinden
-
-1. Die LEGO-App schließen.
-2. Den Zug mit dem grünen Knopf an der Unterseite wecken.
-3. In der App auf **Verbinden** tippen und die Bluetooth-Berechtigung sowie die Kopplung bestätigen. Bis Android 11 fragt das System stattdessen nach dem Standort, weil die Bluetooth-Suche ihn dort voraussetzt.
-
-Klappt es nicht, den Zug aus- und wieder einschalten und es noch einmal versuchen.
+Der Browser muss Web Bluetooth unterstützen. Chrome und Edge am Computer können das auch, Safari und Firefox nicht.
 
 ## Entwickeln
 
-| Pfad | Inhalt |
+Alles liegt in `web/`, ohne Build-Schritt:
+
+| Datei | Inhalt |
 | --- | --- |
-| `src/` | Android-Teil: `MainActivity.java` (WebView, Berechtigungen) und `Train.java` (Bluetooth) |
-| `assets/index.html` | Oberfläche und Zugbefehle |
-| `web/` | Browser-Version für Kinder (Versuch, Web Bluetooth in Chrome): [zugfunk.daniel-rck.workers.dev](https://zugfunk.daniel-rck.workers.dev) |
-| `wrangler.jsonc` | Veröffentlicht `web/` als Cloudflare Worker (`npx wrangler deploy`) |
-| `res/` | Icons und Farben |
-| `build.sh` | Baut die APK ohne Gradle |
+| `index.html` | Oberfläche und Bluetooth |
+| `sw.js` | Offline-Betrieb. Eine neue Fassung erscheint beim nächsten Start nach dem Laden |
+| `manifest.webmanifest`, `icon-*.png` | Angaben und Icons für die Installation |
 
-Zum Bauen braucht es ein JDK, `zip` und das Android-SDK mit `platforms;android-34` und `build-tools;35.0.0`:
-
-```sh
-export ANDROID_HOME=/pfad/zum/sdk
-VERSION=1.2.3 ./build.sh
-```
-
-Das Ergebnis liegt in `build/ZugFunk.apk`. Ohne `KEYSTORE_FILE` und `KEYSTORE_PASSWORD` signiert das Skript mit einem Wegwerfschlüssel. Eine solche APK lässt sich nicht über eine bereits installierte Version installieren.
-
-Jeder Pull Request baut ebenfalls eine Test-APK. Sie liegt als Artefakt `ZugFunk-Test` am Actions-Lauf.
-
-## Veröffentlichen
-
-Jede Änderung an der App auf `main` erzeugt automatisch ein Release: Die Pipeline erhöht die Patch-Version des letzten Tags, baut und signiert die APK und hängt sie an. Reine Doku-Änderungen lösen nichts aus.
-
-Für eine neue Minor- oder Major-Version unter *Actions → release → Run workflow* die Stufe auswählen.
-
-### Eigener Signaturschlüssel (optional)
-
-Ohne weitere Einrichtung signiert die Pipeline jedes Release mit einem neuen Wegwerfschlüssel. Vor der Installation einer neuen Version muss die alte dann deinstalliert werden.
-
-Damit sich neue Versionen direkt über die alte installieren lassen, unter *Settings → Secrets and variables → Actions* zwei Secrets anlegen:
-
-- `KEYSTORE_BASE64`: Signaturschlüssel, kodiert mit `base64 -w0 zug.keystore`
-- `KEYSTORE_PASSWORD`: Passwort des Schlüssels
-
-Der Schlüssel gehört nicht ins Repository und sollte zusätzlich gesichert werden.
+`npx wrangler dev` startet die Seite lokal. Cloudflare Workers veröffentlicht jede Änderung auf `main` automatisch, die Einstellungen dazu stehen in `wrangler.jsonc`.
 
 ## Dank
 

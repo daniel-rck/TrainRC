@@ -3,5 +3,7 @@
   "name": "zugfunk",
   "compatibility_date": "2026-12-01",
   // Nur statische Dateien, kein Worker-Skript
-  "assets": { "directory": "./web" }
+  "assets": { "directory": "./web" },
+  // Von Cloudflare für die Vorschau von Pull Requests verlangt, darf leer sein
+  "previews": {}
 }
