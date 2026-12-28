@@ -1,4 +1,4 @@
-package dev.amigolabs.trainrc;
+package dev.amigolabs.zugfunk;
 
 import android.bluetooth.*;
 import android.bluetooth.le.*;

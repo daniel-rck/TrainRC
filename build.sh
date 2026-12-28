@@ -1,5 +1,5 @@
 #!/bin/bash
-# Baut build/TrainRC.apk. Aufruf: VERSION=1.2.3 ./build.sh
+# Baut build/ZugFunk.apk. Aufruf: VERSION=1.2.3 ./build.sh
 # Braucht JDK, zip und das Android-SDK (ANDROID_HOME) mit platforms;android-34 und build-tools;35.0.0.
 # Signiert mit KEYSTORE_FILE und KEYSTORE_PASSWORD; ohne KEYSTORE_FILE entsteht ein Wegwerfschlüssel zum Testen.
 set -euo pipefail
@@ -26,8 +26,8 @@ if [ -z "${KEYSTORE_FILE:-}" ]; then
   KEYSTORE_FILE=build/test.keystore
   KEYSTORE_PASSWORD=wegwerf
   keytool -genkeypair -keystore "$KEYSTORE_FILE" -storepass "$KEYSTORE_PASSWORD" -alias test \
-    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=TrainRC Test"
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ZugFunk Test"
 fi
 export KEYSTORE_PASSWORD
-"$TOOLS/apksigner" sign --ks "$KEYSTORE_FILE" --ks-pass env:KEYSTORE_PASSWORD --out build/TrainRC.apk build/aligned.apk
-"$TOOLS/apksigner" verify --print-certs build/TrainRC.apk
+"$TOOLS/apksigner" sign --ks "$KEYSTORE_FILE" --ks-pass env:KEYSTORE_PASSWORD --out build/ZugFunk.apk build/aligned.apk
+"$TOOLS/apksigner" verify --print-certs build/ZugFunk.apk
