@@ -30,7 +30,8 @@ Klappt es nicht, den Zug aus- und wieder einschalten und es noch einmal versuche
 | --- | --- |
 | `src/` | Android-Teil: `MainActivity.java` (WebView, Berechtigungen) und `Train.java` (Bluetooth) |
 | `assets/index.html` | Oberfläche und Zugbefehle |
-| `docs/index.html` | Browser-Version für Kinder (Versuch, Web Bluetooth in Chrome) |
+| `web/` | Browser-Version für Kinder (Versuch, Web Bluetooth in Chrome): [zugfunk.daniel-rck.workers.dev](https://zugfunk.daniel-rck.workers.dev) |
+| `wrangler.jsonc` | Veröffentlicht `web/` als Cloudflare Worker (`npx wrangler deploy`) |
 | `res/` | Icons und Farben |
 | `build.sh` | Baut die APK ohne Gradle |
 
