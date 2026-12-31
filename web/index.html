@@ -208,7 +208,11 @@ function onData(e){
   // Der Zug meldet, wenn er von selbst anhält oder die Richtung wechselt
   if(d[2]===0x45&&d[3]===0x34&&d[4]===1&&d[5]===0xa0) showDir(Math.sign(d[6]+(d[7]||0)*256-100));
 }
-function onClosed(){chr=null;show();status('Getrennt. Zug wecken und auf die Lok tippen')}
+function onClosed(){
+  // Bricht schon das Verbinden ab, steht dort die Fehlermeldung
+  if(!chr) return;
+  chr=null;show();status('Getrennt. Zug wecken und auf die Lok tippen');
+}
 function timeout(promise,ms,text){
   let t;
   return Promise.race([promise,new Promise((_,no)=>t=setTimeout(()=>no(new Error(text)),ms))]).finally(()=>clearTimeout(t));
@@ -225,7 +229,12 @@ async function connect(){
       filters:[{services:[SERVICE]},{manufacturerData:[{companyIdentifier:0x0397}]}],optionalServices:[SERVICE]});
     if(picked!==device){device=picked;device.addEventListener('gattserverdisconnected',onClosed)}
     status('Verbinde mit '+(device.name||'Zug')+' …');
-    const server=await timeout(device.gatt.connect(),20000,'Zeitüberschreitung beim Verbinden');
+    const link=device.gatt.connect();
+    const server=await timeout(link,20000,'Zeitüberschreitung beim Verbinden').catch(e=>{
+      // Kommt die Verbindung doch noch zustande, wäre der Zug besetzt, ohne dass die App ihn steuert
+      link.then(s=>{if(!busy&&!chr) s.disconnect()},()=>{});
+      throw e;
+    });
     const service=await timeout(server.getPrimaryService(SERVICE),15000,'Zeitüberschreitung bei der Dienstsuche');
     const c=await service.getCharacteristic(CHARACTERISTIC);
     const p=c.properties;
